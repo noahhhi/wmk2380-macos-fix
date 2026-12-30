@@ -20,7 +20,7 @@
 3. **macOS SDR 与 HDR10 共用单个 ColorSync 配置文件槽位导致开 HDR 偏色**
    - macOS 对同一显示器仅维护单个 `CustomProfiles["1"]` 槽位。若开启 HDR10 时仍挂载 SDR 的 `P3 + Gamma 2.2 + vcgt` 配置，会与物理链路的 `BT.2020 + PQ` 管线冲突并扭曲 PQ 电光曲线。
    - `wmk2380-edid-ctl watch` 基于事件通知（`didChangeScreenParametersNotification` + `screensDidWakeNotification`，零轮询、0% 空闲 CPU）自动处理：
-     - **热插拔 / 唤醒 / 重启**：按需幂等补刷 `600 nits + P3` 虚拟 EDID（已生效时不重复触发 HPD，无闪屏）；
+     - **默认零闪屏模式**：仅做 ColorSync 色彩配置同步（毫秒级切换 LUT，不触发 DP 重训练黑屏）；若需自动在重连后补刷虚拟 EDID（会触发一次虚拟 HPD 黑屏重握），可显式加 `--auto-edid` 或手动执行 `wmk2380-edid-ctl apply`；
      - **SDR 模式**（`maxPotentialEDR <= 1.05`）：自动绑定默认校准配置 `WMK2380_LGD_P3_D65_Gamma2.2_RGB49-47-49.icc`；
      - **HDR10 模式**（`maxPotentialEDR > 1.05`）：自动切回 macOS 原生 `BT.2020 + PQ` 工厂 HDR 配置，关闭 HDR 后自动切回 SDR 校准配置。
 

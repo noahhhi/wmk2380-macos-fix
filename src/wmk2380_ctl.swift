@@ -183,6 +183,7 @@ let cmd = args.count >= 2 ? args[1] : "status"
 
 var edidURL = defaultEDIDPath()
 var sdrURL = defaultSDRProfilePath()
+var autoEDID = false
 var idx = 2
 while idx < args.count {
     if args[idx] == "--edid", idx + 1 < args.count {
@@ -191,6 +192,9 @@ while idx < args.count {
     } else if args[idx] == "--sdr-icc", idx + 1 < args.count {
         sdrURL = URL(fileURLWithPath: args[idx + 1])
         idx += 2
+    } else if args[idx] == "--auto-edid" {
+        autoEDID = true
+        idx += 1
     } else if cmd == "apply" && !args[idx].hasPrefix("--") {
         edidURL = URL(fileURLWithPath: args[idx])
         idx += 1
@@ -217,7 +221,9 @@ case "watch":
     let reconcile = {
         pendingWork?.cancel()
         let item = DispatchWorkItem {
-            _ = applyVirtualEDIDIfNeeded(edidURL: edidURL, force: false)
+            if autoEDID {
+                _ = applyVirtualEDIDIfNeeded(edidURL: edidURL, force: false)
+            }
             syncColorProfile(sdrProfileURL: sdrURL)
         }
         pendingWork = item
@@ -229,11 +235,13 @@ case "watch":
     NSWorkspace.shared.notificationCenter.addObserver(forName: NSWorkspace.screensDidWakeNotification, object: nil, queue: .main) { _ in
         reconcile()
     }
-    logMsg("Started WMK2380 watcher (EDID=\(edidURL.lastPathComponent), SDR ICC=\(sdrURL.lastPathComponent))")
-    _ = applyVirtualEDIDIfNeeded(edidURL: edidURL, force: false)
+    logMsg("Started WMK2380 watcher (autoEDID=\(autoEDID), SDR ICC=\(sdrURL.lastPathComponent))")
+    if autoEDID {
+        _ = applyVirtualEDIDIfNeeded(edidURL: edidURL, force: false)
+    }
     syncColorProfile(sdrProfileURL: sdrURL)
     app.run()
 default:
-    fputs("Usage: wmk2380-edid-ctl <status | apply [edid.bin] | apply-if-needed | restore | sync-profile | watch> [--edid path] [--sdr-icc path]\n", stderr)
+    fputs("Usage: wmk2380-edid-ctl <status | apply [edid.bin] | apply-if-needed | restore | sync-profile | watch [--auto-edid]> [--edid path] [--sdr-icc path]\n", stderr)
     exit(2)
 }
