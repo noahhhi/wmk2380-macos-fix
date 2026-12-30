@@ -86,6 +86,11 @@ def make_desc_v2(text: str) -> bytes:
     )
 
 
+
+def make_apple_mmod(vendor: int = 0x5DAB, model: int = 0x2380, serial: int = 0x01010101, mfg_date: int = 0xDC954980) -> bytes:
+    """40-byte Apple 'mmod' tag so macOS lists the profile under Recommended for WMK2380."""
+    return struct.pack(">4sIIIII16s", b"mmod", 0, vendor, model, serial, mfg_date, b"\x00" * 16)
+
 def make_vcgt_formula(r_gain: float, g_gain: float, b_gain: float) -> bytes:
     def s15f16(v: float) -> int:
         return int(round(v * 65536.0))
@@ -191,6 +196,7 @@ def main() -> None:
     cal_icc = rebuild_icc(base_icc, {
         b"desc": make_desc_v2(f"WMK2380 LGD P3 D65 Gamma 2.2 ({label})"),
         b"vcgt": make_vcgt_formula(*gains),
+        b"mmod": make_apple_mmod(),
     })
     verify_icc_macos(cal_icc)
     icc_out = repo_root / "profiles" / f"WMK2380_LGD_P3_D65_Gamma2.2_{file_tag}.icc"
