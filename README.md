@@ -11,9 +11,9 @@
      - CTA-861 色度块补齐 `DCI-P3` 标志位，HDR 峰值与最大帧平均亮度码修正为 `CV = 115`（`0x73` $\approx 603.7\text{ nits}$，BetterDisplay 识别为 **`600 nits`**，`maxPotentialEDR` 提升至 **`6.04x`**）；
      - 保留 `Vendor/Product/Week/Year/Size` 标识字节不变，确保 macOS 显示器 `UUID`、旋转角度与多屏排列不丢失。
 
-2. **Realtek 驱动板息屏唤醒后 OSD RGB 白平衡（`50 / 47 / 49`）失效**
+2. **Realtek 驱动板息屏唤醒后 OSD RGB 白平衡（`49 / 47 / 49`）失效**
    - Realtek 公版固件在 DP 待机唤醒时不会重新把自定义 RGB 增益刷入硬件色彩乘法器，且 DDC `VCP 0x16/0x18/0x1A` 与物理 OSD 通道顺序错位。
-   - 对齐 Realtek `RTD2014` SDK 的 12-bit `D-Domain CTS` 硬件乘法器映射（中心值 `50 ↔ 128`：`50 → 1.0000`、`47 → 120/128 = 0.9375`、`49 → 125/128 = 0.9765625`），将白平衡修正直接写入 ICC 配置文件的 Apple 原生 48 字节 `vcgt` 公式标签：
+   - 对齐 Realtek `RTD2014` SDK 的 12-bit `D-Domain CTS` 硬件乘法器映射（中心值 `50 ↔ 128`：`49 → 125/128 = 0.9765625`、`47 → 120/128 = 0.9375`），将白平衡修正直接写入 ICC 配置文件的 Apple 原生 48 字节 `vcgt` 公式标签：
      - 显示器物理菜单保持默认 `RGB = 50 / 50 / 50`，唤醒前后永远一致；
      - 由 Apple Silicon 10-bit 显示硬件管线持久加载 `vcgt`，且与 macOS `CoreBrightness` 原彩显示（True Tone / Harmony 线性 3×3 矩阵）互不覆盖。
 
@@ -21,7 +21,7 @@
    - macOS 对同一显示器仅维护单个 `CustomProfiles["1"]` 槽位。若开启 HDR10 时仍挂载 SDR 的 `P3 + Gamma 2.2 + vcgt` 配置，会与物理链路的 `BT.2020 + PQ` 管线冲突并扭曲 PQ 电光曲线。
    - `wmk2380-edid-ctl watch` 基于事件通知（`didChangeScreenParametersNotification` + `screensDidWakeNotification`，零轮询、0% 空闲 CPU）自动处理：
      - **热插拔 / 唤醒 / 重启**：按需幂等补刷 `600 nits + P3` 虚拟 EDID（已生效时不重复触发 HPD，无闪屏）；
-     - **SDR 模式**（`maxPotentialEDR <= 1.05`）：自动绑定默认校准配置 `WMK2380_LGD_P3_D65_Gamma2.2_RGB50-47-49.icc`；
+     - **SDR 模式**（`maxPotentialEDR <= 1.05`）：自动绑定默认校准配置 `WMK2380_LGD_P3_D65_Gamma2.2_RGB49-47-49.icc`；
      - **HDR10 模式**（`maxPotentialEDR > 1.05`）：自动切回 macOS 原生 `BT.2020 + PQ` 工厂 HDR 配置，关闭 HDR 后自动切回 SDR 校准配置。
 
 ## 目录结构
@@ -31,13 +31,13 @@
 - `edid/wmk2380_factory_edid.bin`：原始 256 字节出厂 EDID 备份
 - `edid/wmk2380_p3_600nits_bt2020.bin`：修正后的 `600 nits + LG DCI-P3` EDID
 - `profiles/WMK2380_LGD_P3_Generic_D65_Gamma2.2.icc`：未修改的原版 LG P3 D65 Gamma 2.2 配置
-- `profiles/WMK2380_LGD_P3_D65_Gamma2.2_RGB50-47-49.icc`：带 `RGB (50/47/49)` `vcgt` 硬件白点修正的默认 SDR 配置
+- `profiles/WMK2380_LGD_P3_D65_Gamma2.2_RGB49-47-49.icc`：带 `RGB (49/47/49)` `vcgt` 硬件白点修正的默认 SDR 配置
 - `install.sh` / `uninstall.sh`：一键编译、安装 LaunchAgent 与卸载还原脚本
 
 ## 安装与使用
 
 1. 将显示器物理按键 OSD 菜单中的色温 RGB 增益恢复为默认的 **`50 / 50 / 50`**。
-2. 运行安装脚本（默认生成并启用 `RGB 50 47 49`）：
+2. 运行安装脚本（默认生成并启用 `RGB 49 47 49`）：
 
 ```bash
 ./install.sh

@@ -177,8 +177,8 @@ def verify_icc_macos(icc_bytes: bytes) -> None:
 def main() -> None:
     repo_root = pathlib.Path(__file__).resolve().parent.parent
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--rgb", nargs=3, type=int, default=[50, 47, 49], metavar=("R", "G", "B"),
-                    help="Realtek OSD RGB gain values (0..100, neutral=50 50 50; default: 50 47 49)")
+    ap.add_argument("--rgb", nargs=3, type=int, default=[49, 47, 49], metavar=("R", "G", "B"),
+                    help="Realtek OSD RGB gain values (0..100, neutral=50 50 50; default: 49 47 49)")
     ap.add_argument("--nits", type=float, default=600.0, help="Target HDR peak luminance in nits (default: 600)")
     args = ap.parse_args()
 

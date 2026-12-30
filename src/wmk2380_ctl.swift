@@ -34,7 +34,7 @@ func defaultEDIDPath() -> URL {
 
 func defaultSDRProfilePath() -> URL {
     FileManager.default.homeDirectoryForCurrentUser
-        .appendingPathComponent("Library/ColorSync/Profiles/WMK2380/WMK2380_LGD_P3_D65_Gamma2.2_RGB50-47-49.icc")
+        .appendingPathComponent("Library/ColorSync/Profiles/WMK2380/WMK2380_LGD_P3_D65_Gamma2.2_RGB49-47-49.icc")
 }
 
 func logMsg(_ msg: String) {
